@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Birthday</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Karla:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ivory:#fbf6ea;--paper:#fffdf7;--ink:#43302b;--rose:#b76e79;--deep:#8a4550;--gold:#b8914a;--blush:#f1ddd6;
+--serif:"Cormorant Garamond",Georgia,serif;--sans:Karla,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--ivory);color:var(--ink);font:1.05rem/1.65 var(--sans);text-align:center;overflow-x:hidden}
+main{max-width:760px;margin:auto;padding:14px}
+section{padding:64px 12px}
+h1,h2{font-family:var(--serif);font-weight:600;line-height:1.08;color:var(--deep);text-wrap:balance}
+h1{font-size:clamp(2.9rem,12vw,5.2rem);overflow-wrap:anywhere}
+h2{font-size:clamp(2rem,7vw,2.7rem);margin-bottom:28px}
+.hero{min-height:calc(100svh - 28px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px;border:1px solid var(--gold);outline:1px solid var(--gold);outline-offset:-8px;border-radius:180px 180px 12px 12px;background:var(--paper);padding:48px 24px}
+.hero p{max-width:28ch}
+button{font:600 1rem var(--sans);cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--deep);outline-offset:3px}
+.btn{background:var(--deep);color:#fff;border:0;border-radius:99px;padding:14px 30px}
+.btn:hover{background:#723640}
+.btn.alt{background:transparent;color:var(--deep);border:1px solid var(--rose)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:34px 28px;padding:0 10px}
+figure{background:#fff;padding:12px 12px 18px;box-shadow:0 10px 24px -12px #5a3a2c66;transform:rotate(-2deg);transition:transform .3s}
+figure:nth-child(even){transform:rotate(2deg)}
+figure:hover{transform:none}
+.photo{position:relative;aspect-ratio:1;background:var(--blush)}
+.photo svg,.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+figcaption{font:italic 500 1.3rem/1.3 var(--serif);padding-top:14px}
+.envelope{position:relative;display:block;width:min(100%,360px);aspect-ratio:3/2;margin:auto;border:0;background:var(--blush);perspective:800px;box-shadow:0 14px 30px -16px #5a3a2c88}
+.envelope i{position:absolute;inset:0}
+.pocket{background:linear-gradient(#e9cbc3,#e3bfb6);clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%)}
+.flap{background:#dcb0a8;clip-path:polygon(0 0,100% 0,50% 60%);transform-origin:top;transition:transform .7s}
+.seal{position:absolute;left:50%;top:58%;translate:-50% -50%;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e3c583,var(--gold) 70%);color:#fff;font:600 1.9rem/62px var(--serif);transition:opacity .3s}
+.open .flap{transform:rotateX(180deg)}
+.open .seal{opacity:0}
+.hint{margin-top:14px}
+.letter{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .8s .3s,visibility 0s .8s}
+.letter>div{overflow:hidden}
+.letter.show{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .8s .3s}
+.note{margin-top:24px;background:var(--paper);border-top:4px solid var(--gold);padding:32px 24px;font:500 1.45rem/1.6 var(--serif);text-align:left}
+.note p+p{margin-top:18px}
+.sign{text-align:right;font-style:italic}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.chip{border:1px solid var(--gold);border-radius:14px;padding:18px 12px;background:var(--paper)}
+.chip small{display:block;color:var(--deep);font-weight:600}
+.chip span{font:500 1.35rem/1.3 var(--serif)}
+.finale{display:flex;flex-direction:column;align-items:center;gap:18px}
+.finale h2{margin:0}
+[hidden]{display:none!important}
+#music{position:fixed;right:12px;bottom:12px;z-index:3;background:var(--paper);border:1px solid var(--gold);border-radius:99px;padding:9px 16px}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<main>
+  <section class="hero">
+    <h1 id="title">Happy Birthday!</h1>
+    <p>A little corner of the internet made just for your day.</p>
+    <button class="btn" id="start">Read Your Surprise</button>
+  </section>
+
+  <section id="memories">
+    <h2>Little moments, kept</h2>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section>
+    <h2>A letter for you</h2>
+    <button class="envelope" id="envelope" aria-expanded="false" aria-controls="letter" aria-label="Open your letter">
+      <i class="pocket"></i><i class="flap"></i><span class="seal" id="seal"></span>
+    </button>
+    <p class="hint" id="hint">Tap the envelope to open it</p>
+    <div class="letter" id="letter"><div><div class="note">
+      <p id="greeting"></p><p id="body"></p><p class="sign" id="sign"></p>
+    </div></div></div>
+  </section>
+
+  <section>
+    <h2>So very you</h2>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section class="finale">
+    <h2>One last thing</h2>
+    <p>Close your eyes, think of a wish, then press the button.</p>
+    <button class="btn" id="wish">Make a Wish</button>
+    <p id="confirm" role="status"></p>
+    <button class="btn alt" id="replay" hidden>Replay</button>
+  </section>
+</main>
+<button id="music" aria-pressed="false">♪ Play music</button>
+
+<script>
+// EDIT: everything you need to personalize is in this block.
+const CONFIG = {
+  friend: "[Friend's Name]",   // EDIT: your friend's name
+  sender: "[Your Name]",       // EDIT: your name
+  // EDIT: optional audio, e.g. "audio/song.mp3" or a direct .mp3 URL.
+  // Leave empty to play soft built-in chimes.
+  audioUrl: "",
+  // EDIT: letter text
+  letter: "Thank you for the laughter, the honesty, and the way you make ordinary days lighter. I hope this year brings you calm mornings, big wins, and every reason to smile.",
+  // EDIT: photos and captions (4 to 6). Put photos in an "images" folder next to this file.
+  memories: [
+    { image: "images/1.jpg", caption: "[Memory 1: e.g., Late-night chai & long talks]" },
+    { image: "images/2.jpg", caption: "[Memory 2: e.g., That trip where everything went slightly off-plan]" },
+    { image: "images/3.jpg", caption: "[Memory 3: e.g., Our favorite inside joke]" },
+    { image: "images/4.jpg", caption: "[Memory 4: e.g., Songs we always replay]" }
+  ],
+  // EDIT: the three highlights
+  highlights: [
+    ["Favorite treat", "[Favorite Food/Drink]"],
+    ["On repeat", "[Go-To Song/Artist]"],
+    ["My wish for your year", "[One Wish for This Year]"]
+  ],
+  // EDIT: message shown after the wish
+  wishMessage: "Wish sent. I hope it finds its way to you."
+};
+
+const $ = id => document.getElementById(id);
+const make = (tag, text, cls) => {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;
+  if (cls) el.className = cls;
+  return el;
+};
+
+document.title = `Happy Birthday, ${CONFIG.friend}!`;
+$("title").textContent = document.title;
+$("greeting").textContent = `Happy Birthday, ${CONFIG.friend}.`;
+$("body").textContent = CONFIG.letter;
+$("sign").textContent = `— ${CONFIG.sender}`;
+$("seal").textContent = CONFIG.friend.replace(/[^\p{L}]/gu, "").charAt(0).toUpperCase() || "♥";
+
+const placeholder = `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="6" width="88" height="88" fill="none" stroke="#b8914a" stroke-width=".8"/><circle cx="66" cy="34" r="9" fill="#b8914a" opacity=".6"/><path d="M6 80 34 50 54 72 68 60 94 84V94H6Z" fill="#b76e79" opacity=".55"/></svg>`;
+CONFIG.memories.forEach(m => {
+  const card = make("figure"), frame = make("div", "", "photo"), img = new Image();
+  frame.innerHTML = placeholder;
+  img.alt = m.caption;
+  img.onerror = () => img.remove();   // keeps the placeholder if a photo is missing
+  if (m.image) { img.src = m.image; frame.append(img); }
+  card.append(frame, make("figcaption", m.caption));
+  $("gallery").append(card);
+});
+CONFIG.highlights.forEach(([label, value]) => {
+  const chip = make("div", "", "chip");
+  chip.append(make("small", label), make("span", value));
+  $("chips").append(chip);
+});
+
+/* Sparkles and confetti */
+const canvas = $("fx"), ctx = canvas.getContext("2d");
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const colors = ["#b76e79", "#b8914a", "#e3c583", "#e8b4ae"];
+let bits = [], running = false;
+function resize() {
+  const d = devicePixelRatio || 1;
+  canvas.width = innerWidth * d; canvas.height = innerHeight * d;
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+}
+addEventListener("resize", resize); resize();
+
+function burst(x, y, count, power = 5) {
+  if (still) return;
+  for (let i = 0; i < count && bits.length < 400; i++) {
+    const a = Math.random() * Math.PI * 2, v = Math.random() * power + 1;
+    bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: 1,
+      size: Math.random() * 5 + 3, color: colors[i % 4], star: i % 3 === 0 });
+  }
+  if (!running) { running = true; requestAnimationFrame(draw); }
+}
+function draw() {
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  bits = bits.filter(p => (p.life -= .009) > 0);
+  for (const p of bits) {
+    p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy = p.vy * .97 + .08;
+    ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.color;
+    const s = p.size;
+    if (p.star) {
+      ctx.beginPath(); ctx.moveTo(p.x, p.y - s);
+      [[s, 0], [0, s], [-s, 0], [0, -s]].forEach(([dx, dy]) => ctx.quadraticCurveTo(p.x, p.y, p.x + dx, p.y + dy));
+      ctx.fill();
+    } else ctx.fillRect(p.x, p.y, s, s * Math.abs(Math.sin(p.life * 14)));
+  }
+  running = bits.length > 0;
+  if (running) requestAnimationFrame(draw);
+}
+burst(innerWidth / 2, innerHeight / 3, 90, 9);
+addEventListener("click", e => { if (e.clientX || e.clientY) burst(e.clientX, e.clientY, 18); });
+
+/* Music: only starts after a tap or click */
+let playing = false, audio, ac, timer, note = 0;
+function chime() {
+  const notes = [523, 659, 784, 988, 880, 784, 659, 587];
+  const osc = ac.createOscillator(), gain = ac.createGain(), t = ac.currentTime;
+  osc.frequency.value = notes[note++ % notes.length];
+  gain.gain.setValueAtTime(.0001, t);
+  gain.gain.exponentialRampToValueAtTime(.07, t + .03);
+  gain.gain.exponentialRampToValueAtTime(.0001, t + 1.6);
+  osc.connect(gain).connect(ac.destination);
+  osc.start(t); osc.stop(t + 1.7);
+}
+function startChimes() {
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+  ac.resume(); clearInterval(timer); chime(); timer = setInterval(chime, 650);
+}
+function setMusic(on) {
+  playing = on;
+  $("music").textContent = on ? "♪ Mute music" : "♪ Play music";
+  $("music").setAttribute("aria-pressed", on);
+  clearInterval(timer);
+  if (audio) audio.pause();
+  if (!on) return;
+  if (!CONFIG.audioUrl) return startChimes();
+  if (!audio) { audio = new Audio(CONFIG.audioUrl); audio.loop = true; audio.volume = .5; }
+  audio.play().catch(() => { if (playing) startChimes(); });
+}
+let musicTouched = false;
+$("music").onclick = () => { musicTouched = true; setMusic(!playing); };
+
+/* Interactions */
+$("start").onclick = () => {
+  if (!musicTouched) { musicTouched = true; setMusic(true); }
+  $("memories").scrollIntoView();
+};
+function setLetter(open) {
+  $("envelope").classList.toggle("open", open);
+  $("envelope").setAttribute("aria-expanded", open);
+  $("envelope").setAttribute("aria-label", open ? "Close your letter" : "Open your letter");
+  $("letter").classList.toggle("show", open);
+  $("hint").textContent = open ? "Tap the envelope to close it" : "Tap the envelope to open it";
+}
+$("envelope").onclick = () => setLetter(!$("envelope").classList.contains("open"));
+
+$("wish").onclick = () => {
+  const r = $("wish").getBoundingClientRect();
+  burst(r.left + r.width / 2, r.top, 140, 10);
+  $("confirm").textContent = CONFIG.wishMessage;
+  $("wish").hidden = true;
+  $("replay").hidden = false;
+};
+$("replay").onclick = () => {
+  setLetter(false);
+  $("confirm").textContent = "";
+  $("wish").hidden = false;
+  $("replay").hidden = true;
+  scrollTo(0, 0);
+  setTimeout(() => burst(innerWidth / 2, innerHeight / 3, 90, 9), 600);
+};
+</script>
+</body>
+</html>
